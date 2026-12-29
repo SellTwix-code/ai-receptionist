@@ -6,9 +6,16 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# The chat window sets its own headers, in lib/widget.js.
 [[headers]]
   for = "/*"
   [headers.values]
     Content-Security-Policy = "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "same-origin"
+
+# Lets other websites read the public details that the bubble needs.
+[[headers]]
+  for = "/b/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"

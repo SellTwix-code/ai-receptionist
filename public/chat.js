@@ -1,4 +1,4 @@
-// The public page: fills in the business details and runs the chat window.
+// Runs the chat window, inside the frame that widget.js opens on a business's website.
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, className) => {
   const node = document.createElement(tag);
@@ -13,41 +13,24 @@ const clock = (time) => {
 const longDate = (date) =>
   new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
 
-// ---- Business details ----
+const business = document.documentElement.dataset.business;
+const storageKey = `chat:${business}`;
+// "*" is fine here: the message only says "close", with nothing private in it.
+const closeChat = () => parent.postMessage("receptionist:close", "*");
+
 let maxLength = 500;
 let phone = "";
-const loaded = fetch("business.json").then((r) => r.json()).then((b) => {
-  document.title = b.name;
-  for (const id of ["name", "tagline", "address", "directions"]) $(id).textContent = b[id];
-  $("call").href = `tel:${b.phone.replace(/[^\d+]/g, "")}`;
-  $("call").textContent = `Call ${b.phone}`;
+const loaded = fetch(`/b/${business}.json`).then((r) => r.json()).then((b) => {
   $("chat-title").textContent = b.name;
+  document.documentElement.style.setProperty("--color", b.color);
   maxLength = b.maxMessageCharacters;
   phone = b.phone;
-
-  const days = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
-  $("hours").replaceChildren(...days.map((day) => {
-    const row = el("tr");
-    const head = el("th", day[0].toUpperCase() + day.slice(1));
-    head.scope = "row";
-    row.append(head, el("td", b.hours[day].map(([o, c]) => `${clock(o)} – ${clock(c)}`).join(", ") || "Closed"));
-    return row;
-  }));
-  $("menu").replaceChildren(...b.menu.flatMap(({ section, items }) => {
-    const list = el("ul");
-    list.append(...items.map((item) => {
-      const li = el("li");
-      li.append(el("span", item.name, "strong"), el("span", item.price), el("p", item.description));
-      return li;
-    }));
-    return [el("h3", section), list];
-  }));
 }).catch((e) => console.error("Couldn't load business details", e));
 
 // ---- Remember the chat if the phone reloads the page ----
 let saved = { state: null, log: [] };
-try { saved = JSON.parse(sessionStorage.getItem("chat")) ?? saved; } catch { /* start fresh */ }
-const remember = () => { try { sessionStorage.setItem("chat", JSON.stringify(saved)); } catch { /* private mode */ } };
+try { saved = JSON.parse(sessionStorage.getItem(storageKey)) ?? saved; } catch { /* start fresh */ }
+const remember = () => { try { sessionStorage.setItem(storageKey, JSON.stringify(saved)); } catch { /* private mode */ } };
 
 // ---- Showing messages ----
 function show(kind, text) {
@@ -62,16 +45,9 @@ function add(kind, text) {
   show(kind, text);
 }
 const describeSent = (s) => s.type === "reservation"
-  ? `Request sent, not confirmed yet\n${longDate(s.date)}, ${clock(s.time)}, party of ${s.partySize}\nOur staff will contact you to confirm.`
-  : "Question sent\nOur staff will contact you with an answer.";
-
-function openChat() {
-  $("chat").showModal();
-  if (!saved.log.length) add("them", "Hi! I can help with our hours, location and menu, or send a table request to our staff.");
-  $("log").scrollTop = $("log").scrollHeight;
-  // Don't pop up the phone keyboard until the visitor taps the box.
-  (matchMedia("(pointer: fine)").matches ? $("message") : $("log")).focus();
-}
+  ? `Request ${s.emailed ? "sent" : "saved"}, not confirmed yet\n${longDate(s.date)}, ${clock(s.time)}, party of ${s.partySize}\n${s.emailed ? "Our staff will contact you to confirm." : callUs()}`
+  : `Question ${s.emailed ? "sent" : "saved"}\n${s.emailed ? "Our staff will contact you with an answer." : callUs()}`;
+const callUs = () => `We couldn't alert our staff. Please call ${phone} to make sure they've seen it.`;
 
 // ---- Sending messages ----
 let busy = false;
@@ -89,7 +65,7 @@ async function send(text) {
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: text, state: saved.state }),
+      body: JSON.stringify({ business, message: text, state: saved.state }),
     });
     const data = await response.json();
     waiting.remove();
@@ -119,13 +95,22 @@ function updateCounter() {
   $("send").disabled = busy || over;
 }
 
-saved.log.forEach(([kind, text]) => show(kind, text));
-$("suggestions").hidden = saved.log.some(([kind]) => kind === "me");
-document.querySelectorAll("[data-open-chat]").forEach((b) => b.addEventListener("click", openChat));
-$("chat-close").addEventListener("click", () => $("chat").close());
+$("chat-close").addEventListener("click", closeChat);
+document.addEventListener("keydown", (e) => e.key === "Escape" && closeChat());
 $("suggestions").addEventListener("click", (e) => e.target.matches("button") && send(e.target.textContent));
 $("chat-form").addEventListener("submit", (e) => { e.preventDefault(); send($("message").value); });
 $("message").addEventListener("input", updateCounter);
 $("message").addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send($("message").value); }
 });
+
+// ---- Start ----
+if (window.top === window) {
+  document.body.replaceChildren(el("p", "Please open this chat from the business's website.", "blocked"));
+} else {
+  if (!saved.log.length) add("them", "Hi! I can help with our hours, location and menu, or send a table request to our staff.");
+  else saved.log.forEach(([kind, text]) => show(kind, text));
+  $("suggestions").hidden = saved.log.some(([kind]) => kind === "me");
+  // Don't pop up the phone keyboard until the visitor taps the box.
+  (matchMedia("(pointer: fine)").matches ? $("message") : $("log")).focus();
+}

@@ -1,17 +1,29 @@
 // ============================================================
-//  BUSINESS INFO: the only file you edit to swap businesses.
+//  ONE BUSINESS = ONE FILE
 //
-//  Tips:
+//  This file's name, without ".js", is the business's ID: tonys-table
+//  To add a business, copy this file, give it a new name such as
+//  marias-cafe.js, and change the details.
+//
 //  - Change the words between the "quotes". Keep the quotes and commas.
 //  - The chat only knows what is written here. If it isn't here,
 //    the chat says it doesn't know and gives out the phone number.
-//  - This information is public. Don't put secrets in this file.
-//  - If you make a typo, the update fails and your old site stays up.
+//  - Everything here is public. The email address that receives requests
+//    is private, so it goes in Netlify's settings instead (see README).
+//  - If you make a typo, the update fails and the old version stays up.
 // ============================================================
 
 export default {
   name: "Tony's Table",
   type: "restaurant",
+  // Websites that may show this chat. No https:// and no slashes.
+  // "www." is included automatically. List other subdomains separately.
+  // Your own Netlify site is always allowed, so you can preview the chat.
+  approvedDomains: [],
+
+  // Colour of the chat bubble. It must be dark enough for white writing.
+  color: "#1f5c3f",
+
   tagline: "Red sauce, wood fire, and a seat for everyone.",
   phone: "(212) 555-0142",
   address: "123 Example Street, New York, NY 10001",
@@ -80,7 +92,8 @@ export default {
   limits: {
     maxMessageCharacters: 500,
     messagesPerVisitorPerDay: 20,
-    messagesPerDayWholeSite: 300,
+    messagesPerDayThisBusiness: 300,
+    requestsPerVisitorPerDay: 5, // Each request sends an email.
   },
 
   // Smarter: "claude-opus-5-6". Much cheaper: "claude-haiku-5-5".
