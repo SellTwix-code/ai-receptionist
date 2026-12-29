@@ -48,6 +48,8 @@ function card(r) {
   const node = el("article", "", `request${r.status === "new" ? "" : " done"}`);
   const isTable = r.type === "reservation";
   node.append(el("h2", isTable ? `Table for ${r.partySize}: ${longDate(r.date)}, ${clock(r.time)}` : "Question"));
+  if (r.businessName) node.append(el("p", r.businessName, "strong"));
+  if (r.emailed === false) node.append(el("p", "Email not sent: tell the business yourself", "tag"));
   if (r.allergy) node.append(el("p", "Allergy: check with the kitchen", "tag"));
   if (r.question || r.notes) node.append(el("p", r.question || r.notes));
   const contact = el("p", `${r.name}, `);

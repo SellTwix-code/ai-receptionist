@@ -1,7 +1,7 @@
 // Stand-ins used by the tests and practice mode: a made-up business, storage in memory, and scripted AI replies.
 export const testBusiness = {
   name: "Test Cafe", type: "cafe", tagline: "Hi", phone: "(212) 555-0100", address: "1 Test St", directions: "By the sea",
-  timezone: "America/New_York",
+  timezone: "America/New_York", approvedDomains: ["cafe.example"], color: "#1f5c3f",
   hours: {
     monday: [], tuesday: [["17:00", "22:00"]], wednesday: [["11:30", "14:30"], ["17:00", "22:00"]], thursday: [["17:00", "22:00"]],
     friday: [["17:00", "01:00"]], saturday: [["12:00", "23:00"]], sunday: [["12:00", "21:00"]],
@@ -10,7 +10,7 @@ export const testBusiness = {
   menu: [{ section: "Food", items: [{ name: "Soup", price: "$5", description: "Tomato" }] }],
   otherFacts: [],
   reservations: { maxPartySize: 8, maxDaysAhead: 30, lastBookingMinutesBeforeClose: 60 },
-  limits: { maxMessageCharacters: 100, messagesPerVisitorPerDay: 3, messagesPerDayWholeSite: 5 },
+  limits: { maxMessageCharacters: 100, messagesPerVisitorPerDay: 3, messagesPerDayThisBusiness: 5, requestsPerVisitorPerDay: 2 },
   model: "claude-opus-5-6",
 };
 
@@ -47,4 +47,17 @@ export function scriptedClaude(...script) {
       return next;
     } } },
   };
+}
+
+export const testSettings = { messagesPerDayAllBusinesses: 7, timezone: "America/New_York" };
+
+// Stands in for the email service and records what would be sent.
+export function fakeEmail(...statuses) {
+  const sent = [];
+  const send = async (url, { headers, body }) => {
+    sent.push({ url, headers, ...JSON.parse(body) });
+    const status = statuses.shift() ?? 200;
+    return Response.json(status === 200 ? { id: "e1" } : { name: "some_error" }, { status });
+  };
+  return Object.assign(send, { sent });
 }

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Sample page</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="wrap sample">
+    <h1>Try a business's chat</h1>
+    <p>This page adds the chat bubble the same way that any other website would.</p>
+    <form>
+      <label for="business">Business ID</label>
+      <div class="row">
+        <input id="business" name="business" autocapitalize="none" autocomplete="off" spellcheck="false" required>
+        <button type="submit" class="button">Load chat</button>
+      </div>
+    </form>
+    <p id="status" role="status"></p>
+    <div id="result" hidden>
+      <h2>Snippet</h2>
+      <p>Paste this into the website, just before <code>&lt;/body&gt;</code>:</p>
+      <pre id="snippet" tabindex="0"></pre>
+      <h2>Approved websites</h2>
+      <ul id="domains"></ul>
+    </div>
+  </main>
+  <script type="module" src="/sample.js"></script>
+</body>
+</html>

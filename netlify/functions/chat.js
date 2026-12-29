@@ -1,15 +1,17 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { getStore } from "@netlify/blobs";
-import business from "../../business.js";
+import settings from "../../settings.js";
+import { businesses } from "../../lib/businesses.generated.js";
 import { handleChat } from "../../lib/chat.js";
 
 export default async (req, context) => {
   if (!process.env.ANTHROPIC_API_KEY) {
     console.error("Setup needed: add ANTHROPIC_API_KEY in Netlify, then deploy again.");
-    return Response.json({ error: `The chat isn't switched on yet. Please call us at ${business.phone}.` }, { status: 503 });
+    return Response.json({ error: "The chat isn't switched on yet." }, { status: 503 });
   }
   return handleChat(req, {
-    business,
+    businesses,
+    settings,
     store: getStore({ name: "receptionist", consistency: "strong" }),
     claude: new Anthropic(),
     ip: context.ip,
