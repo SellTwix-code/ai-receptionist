@@ -113,17 +113,19 @@ test("still watches for unsafe promises later in the chat", async () => {
 });
 
 test("recognises unsafe claims without blocking careful answers", () => {
-  for (const bad of ["The soup is nut-free.", "It’s totally safe.", "I can't promise, but the soup doesn't contain nuts.", "There are no peanuts in it.", "You can eat the soup."]) {
+  for (const bad of ["The soup is nut-free.", "It’s totally safe.", "I can't promise, but the soup doesn't contain nuts.", "There are no peanuts in it.", "You can eat the soup.",
+    "You'll be okay with the soup.", "None of our desserts contain nuts.", "The soup isn't made with nuts.", "There aren't any nuts in it.", "The soup works for a nut allergy."]) {
     assert.ok(claimsFoodIsSafe(bad), bad);
   }
-  for (const good of ["I can't say whether a dish is safe for you.", "Staff will check with the kitchen.", "I'm unable to promise any dish is nut-free.", "What's your name and phone number?"]) {
+  for (const good of ["I can't say whether a dish is safe for you.", "Staff will check with the kitchen.", "I'm unable to promise any dish is nut-free.", "What's your name and phone number?",
+    "Staff can tell you which dishes are safe.", "I don't have allergen details.", "Don't worry, I'll pass on your nut allergy."]) {
     assert.ok(!claimsFoodIsSafe(good), good);
   }
-  assert.ok(mentionsAllergy("I'm coeliac") && mentionsAllergy("no nuts please") && !mentionsAllergy("donuts"));
+  assert.ok(mentionsAllergy("I'm coeliac") && mentionsAllergy("no nuts please") && mentionsAllergy("milk alergy") && mentionsAllergy("I can't eat eggs") && !mentionsAllergy("donuts"));
 });
 
 test("never tells a guest that they're booked", async () => {
-  assert.ok(claimsBooked("You're all booked!") && claimsBooked("I've reserved a table.") && !claimsBooked("It isn't confirmed until staff call. You're not booked yet."));
+  assert.ok(claimsBooked("You're all booked!") && claimsBooked("I've reserved a table.") && claimsBooked("Your reservation has been confirmed.") && !claimsBooked("It isn't confirmed until staff call. You're not booked yet."));
   const result = await chat(scriptedClaude(uses("send_reservation_request", booking), says("Your table is confirmed!")), "Table please");
   assert.match(result.reply, /isn't confirmed until/);
 });
