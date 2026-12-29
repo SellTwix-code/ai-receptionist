@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Staff requests</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="wrap staff">
+    <div class="staff-head">
+      <h1>Staff requests</h1>
+      <div id="tools" class="row" hidden>
+        <button type="button" id="refresh" class="button">Refresh</button>
+        <button type="button" id="logout" class="button quiet">Log out</button>
+      </div>
+    </div>
+    <form id="login" hidden>
+      <label for="password">Staff password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button type="submit" class="button">Log in</button>
+    </form>
+    <p id="error" class="error" role="alert"></p>
+    <div id="requests"></div>
+  </main>
+  <script type="module" src="staff.js"></script>
+</body>
+</html>

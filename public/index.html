@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>Welcome</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <h1 id="name"></h1>
+      <p id="tagline" class="tagline"></p>
+      <div class="actions">
+        <button type="button" class="button light" data-open-chat>Request a table</button>
+        <a id="call" class="button outline">Call us</a>
+      </div>
+    </div>
+  </header>
+  <div class="cloth" aria-hidden="true"></div>
+
+  <main class="wrap">
+    <section aria-labelledby="menu-title">
+      <h2 id="menu-title">Menu</h2>
+      <div id="menu"></div>
+      <p class="muted">Allergies? Please speak to our staff before you order.</p>
+    </section>
+    <section class="visit" aria-labelledby="visit-title">
+      <h2 id="visit-title">Visit</h2>
+      <p id="address" class="strong"></p>
+      <p id="directions"></p>
+      <table><caption class="hidden">Opening hours</caption><tbody id="hours"></tbody></table>
+    </section>
+  </main>
+
+  <button type="button" id="chat-button" class="chat-button" data-open-chat>Chat with us</button>
+
+  <dialog id="chat" class="chat" aria-labelledby="chat-title">
+    <div class="chat-head">
+      <div>
+        <h2 id="chat-title">Chat with us</h2>
+        <p>AI assistant. Staff confirm all reservations.</p>
+      </div>
+      <button type="button" id="chat-close" class="close" aria-label="Close chat">×</button>
+    </div>
+    <div id="log" class="log" role="log" aria-live="polite" tabindex="0" aria-label="Conversation"></div>
+    <div id="suggestions" class="suggestions">
+      <button type="button">Are you open today?</button>
+      <button type="button">Where are you?</button>
+      <button type="button">I'd like a table</button>
+    </div>
+    <form id="chat-form">
+      <label for="message" class="hidden">Your message</label>
+      <textarea id="message" rows="1" placeholder="Type a message" enterkeyhint="send" required></textarea>
+      <button type="submit" id="send" class="button">Send</button>
+      <p id="counter" class="counter" hidden></p>
+    </form>
+  </dialog>
+
+  <script type="module" src="chat.js"></script>
+</body>
+</html>
